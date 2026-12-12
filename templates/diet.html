@@ -1,0 +1,85 @@
+{% extends "base_auth.html" %}
+
+{% block page_title %}Diet Suggestions{% endblock %}
+{% block page_subtitle %}Explore health benefits and warnings for common organic foods.{% endblock %}
+
+{% block page_styles %}
+<style>
+    .food-card {
+        border: none;
+        border-left: 4px solid #11998e;
+        height: 100%;
+        transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        background: var(--card-bg);
+    }
+
+    .dark-mode .food-card {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .food-card:hover {
+        transform: translateY(-5px) scale(1.01);
+        box-shadow: 0 10px 20px rgba(17, 153, 142, 0.15);
+        border-left-color: #38ef7d;
+    }
+
+    .food-title {
+        color: #11998e;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+    }
+
+    .dark-mode .food-title {
+        color: #38ef7d;
+    }
+    
+    .food-icon-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(17, 153, 142, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .dark-mode .food-icon-wrap {
+        background: rgba(56, 239, 125, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    {% for item in food_items %}
+    <div class="col">
+        <div class="glass-card shadow-sm p-4 food-card d-flex flex-column">
+            <h4 class="food-title mb-4">
+                <div class="food-icon-wrap"><i class="fa-solid fa-leaf"></i></div>
+                {{ item.name }}
+            </h4>
+            
+            <div class="mb-3 flex-grow-1">
+                <h6 class="fw-bold fw-medium text-success text-uppercase small letter-spacing-1 mb-2">
+                    <i class="fa-solid fa-circle-check me-1"></i> Key Benefits
+                </h6>
+                <p class="small text-muted mb-0 lh-lg">{{ item.uses }}</p>
+            </div>
+            
+            <div class="pt-3 border-top border-danger border-opacity-10 mt-auto">
+                <h6 class="fw-bold fw-medium text-danger text-uppercase small letter-spacing-1 mb-2">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> When to Avoid
+                </h6>
+                <p class="small text-muted mb-0 lh-base opacity-75">{{ item.avoid }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-5 text-center px-3">
+    <p class="text-muted small opacity-75"><i class="fa-solid fa-shield-heart me-1"></i> Always consult with a doctor or certified nutritionist for personalized advice.</p>
+</div>
+{% endblock %}

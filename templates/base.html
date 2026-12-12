@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}HealthSense{% endblock %}</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Light Theme Basics */
+            --bg-color: #f4f8fb;
+            --text-color: #333;
+            --card-bg: #fff;
+            --border-color: #eee;
+            
+            /* Premium Variables */
+            --grad-primary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --grad-danger: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            --grad-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --grad-dark: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode {
+            --bg-color: #0f1115;
+            --text-color: #f1f3f5;
+            --card-bg: #1c1f26;
+            --border-color: #2a2e35;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.3);
+            --shadow-md: 0 10px 20px rgba(0,0,0,0.4);
+            --shadow-lg: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-title {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 25px;
+            color: var(--text-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Forms */
+        .form-control, .form-select {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--card-bg);
+            border-color: #4facfe;
+            color: var(--text-color);
+            box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.15);
+        }
+
+        /* Inputs for Auth Pages */
+        .auth-card .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        .auth-card .form-control:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #00f2fe;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+        }
+        .auth-card .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Disabled Inputs */
+        .form-control:disabled, .form-select:disabled {
+            background-color: var(--border-color) !important;
+            color: var(--text-color) !important;
+            opacity: 0.7;
+        }
+
+        /* Fix Muted Text Legibility in Dark Mode */
+        body.dark-mode .text-muted {
+            color: #adb5bd !important;
+            opacity: 0.9;
+        }
+        body.dark-mode .input-group-text.text-muted {
+            color: #adb5bd !important;
+        }
+
+        /* Buttons */
+        .btn-grad-primary {
+            background: var(--grad-primary);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-grad-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+            color: white;
+        }
+
+        .btn-grad-danger {
+            background: var(--grad-danger);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-grad-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+            color: white;
+        }
+
+        /* Auth Background */
+        .auth-bg {
+            background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.08); /* slightly darker glass */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            color: white !important;
+        }
+
+    </style>
+    {% block head_links %}{% endblock %}
+    <style>
+        {% block extra_styles %}{% endblock %}
+    </style>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    {% block body %}{% endblock %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global utility to check theme if inside auth pages setup theme properly
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

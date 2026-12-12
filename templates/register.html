@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}HealthSense | Establish Profile{% endblock %}
+
+{% block body_class %}dark-mode{% endblock %}
+
+{% block head_links %}
+<!-- Custom Premium Authentication Stylesheet -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="auth-page-container">
+    <!-- Shared Liquid Background Mesh Gradients -->
+    <div class="auth-liquid-bg">
+        <div class="auth-blob auth-blob-cyan"></div>
+        <div class="auth-blob auth-blob-purple"></div>
+        <div class="auth-blob auth-blob-blue"></div>
+    </div>
+
+    <!-- Defocus Glowing Canvas Particles -->
+    <canvas id="auth-particles"></canvas>
+
+    <!-- Glassmorphic Grid Split Screen -->
+    <div class="auth-split-grid">
+        
+        <!-- Left Column: Multi-Step Registration Card -->
+        <div class="auth-form-column">
+            <div class="auth-glass-card">
+                
+                <!-- Cybernetic Logo Header -->
+                <div class="auth-header-block">
+                    <div class="auth-logo-ring">
+                        <!-- Mini Heart SVG Core -->
+                        <svg class="auth-logo-core" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 50,30 C 50,30 45,16 28,16 C 13,16 5,28 5,44 C 5,66 32,82 50,88 C 68,82 95,66 95,44 C 95,28 87,16 72,16 C 55,16 50,30 50,30 Z" 
+                                  fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="50" cy="48" r="8" fill="currentColor" />
+                        </svg>
+                    </div>
+                    <h2 class="auth-title">HEALTHSENSE</h2>
+                    <div class="auth-subtitle-typing">Establish biometric account...</div>
+                </div>
+
+                <!-- Interactive Multi-Step Progress Tracker Nodes -->
+                <div class="progress-tracker">
+                    <div class="progress-line-bg"></div>
+                    <div class="progress-line-fill"></div>
+                    
+                    <div class="progress-step active" data-step="0">
+                        <div class="step-node">01</div>
+                        <div class="step-label">Credentials</div>
+                    </div>
+                    <div class="progress-step" data-step="1">
+                        <div class="step-node">02</div>
+                        <div class="step-label">Biometrics</div>
+                    </div>
+                    <div class="progress-step" data-step="2">
+                        <div class="step-node">03</div>
+                        <div class="step-label">Clinical</div>
+                    </div>
+                </div>
+
+                <!-- Flask Backend Multi-step Form Wizard -->
+                <form id="healthsense-register-form" method="POST">
+                    
+                    <!-- ==========================================
+                         STEP 1: ACCOUNT CREDENTIALS
+                         ========================================== -->
+                    <div class="step-container active" id="step-0">
+                        <!-- Full Name Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" name="name" id="reg-name" class="auth-input-field" placeholder=" " required autocomplete="name">
+                            <label for="reg-name" class="auth-label">Full Name</label>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input type="email" name="email" id="reg-email" class="auth-input-field" placeholder=" " required autocomplete="email">
+                            <label for="reg-email" class="auth-label">Email Address</label>
+                        </div>
+
+                        <!-- Password Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" name="password" id="reg-pass" class="auth-input-field" placeholder=" " required autocomplete="new-password">
+                            <label for="reg-pass" class="auth-label">Establish Password</label>
+                        </div>
+
+                        <!-- Confirm Password Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input type="password" id="reg-confirm-pass" class="auth-input-field" placeholder=" " required autocomplete="new-password">
+                            <label for="reg-confirm-pass" class="auth-label">Confirm Password</label>
+                        </div>
+
+                        <!-- Navigation buttons -->
+                        <div class="auth-btn-container">
+                            <button type="button" class="auth-submit-btn btn-step-next">
+                                Proceed to Biometrics <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================
+                         STEP 2: PERSONAL BIOMETRICS
+                         ========================================== -->
+                    <div class="step-container" id="step-1">
+                        <!-- Phone Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-phone"></i>
+                            <input type="tel" name="phone" id="reg-phone" class="auth-input-field" placeholder=" " autocomplete="tel">
+                            <label for="reg-phone" class="auth-label">Phone Number</label>
+                        </div>
+
+                        <!-- Age & Gender Fields Row -->
+                        <div class="row g-3 mb-4">
+                            <!-- Age Input -->
+                            <div class="col-6 m-0">
+                                <div class="auth-input-group mb-0">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    <input type="number" name="age" id="reg-age" class="auth-input-field" placeholder=" " required min="1" max="120">
+                                    <label for="reg-age" class="auth-label">Age</label>
+                                </div>
+                            </div>
+                            <!-- Gender Dropdown -->
+                            <div class="col-6 m-0">
+                                <div class="auth-input-group mb-0">
+                                    <i class="fa-solid fa-venus-mars"></i>
+                                    <select name="gender" id="reg-gender" class="auth-input-field auth-select-field" required>
+                                        <option value="" disabled selected></option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <label for="reg-gender" class="auth-label">Gender</label>
+                                    <i class="fa-solid fa-caret-down select-arrow"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Blood Group Dropdown -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-droplet"></i>
+                            <select name="blood_group" id="reg-blood" class="auth-input-field auth-select-field" required>
+                                <option value="" disabled selected></option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                            <label for="reg-blood" class="auth-label">Blood Group</label>
+                            <i class="fa-solid fa-caret-down select-arrow"></i>
+                        </div>
+
+                        <!-- Navigation buttons -->
+                        <div class="step-buttons-row">
+                            <button type="button" class="btn-step-prev"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button type="button" class="auth-submit-btn btn-step-next">
+                                Proceed to Clinicals <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================
+                         STEP 3: CLINICAL BACKGROUND
+                         ========================================== -->
+                    <div class="step-container" id="step-2">
+                        <!-- Allergies Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-hand-dots"></i>
+                            <input type="text" name="allergies" id="reg-allergies" class="auth-input-field" placeholder=" ">
+                            <label for="reg-allergies" class="auth-label">Known Allergies (Optional)</label>
+                        </div>
+
+                        <!-- Chronic Diseases Input -->
+                        <div class="auth-input-group">
+                            <i class="fa-solid fa-prescription-bottle-medical"></i>
+                            <input type="text" name="chronic_diseases" id="reg-chronic" class="auth-input-field" placeholder=" ">
+                            <label for="reg-chronic" class="auth-label">Chronic Conditions (Optional)</label>
+                        </div>
+
+                        <!-- Futuristic Animated Medical Disclaimer Card -->
+                        <div class="auth-disclaimer-card">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <p class="disclaimer-text">
+                                <strong>Medical Disclaimer:</strong> HealthSense provides automated, AI-based health guidance and diagnostic heuristic analysis. This platform is purely informational and is <strong>not</strong> a substitute for professional clinical medical advice, consultation, or treatment.
+                            </p>
+                            <label class="disclaimer-checkbox-label" for="reg-disclaimer">
+                                <input type="checkbox" name="disclaimer" id="reg-disclaimer" class="disclaimer-checkbox" required>
+                                I accept the medical disclaimer
+                            </label>
+                        </div>
+
+                        <!-- Navigation buttons and submit -->
+                        <div class="step-buttons-row">
+                            <button type="button" class="btn-step-prev"><i class="fa-solid fa-arrow-left"></i></button>
+                            
+                            <div class="auth-btn-container m-0 flex-grow-1">
+                                <button type="submit" class="auth-submit-btn">
+                                    <span class="btn-text-content">Create Diagnostic Profile <i class="fa-solid fa-dna ms-2"></i></span>
+                                    <div class="auth-spinner"></div>
+                                </button>
+                                <div class="auth-security-badge" title="SSL Encrypted Connection" style="right: 15px;">
+                                    <i class="fa-solid fa-lock"></i> SSL
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+
+                <!-- Footer Navigation prompts -->
+                <p class="auth-footer-prompt">
+                    Existing active account? <a href="/login" class="login-link">Access secure gateway</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Diagnostic Hologram Illustration (Desktop only) -->
+        <div class="auth-illustration-column">
+            <div class="cyber-hologram-wrapper">
+                <!-- Glowing Nodal Grid dots backdrop -->
+                <div class="hologram-grid-bg"></div>
+
+                <!-- Concentric spinning HUD vector circles -->
+                <div class="holo-circle holo-circle-1"></div>
+                <div class="holo-circle holo-circle-2"></div>
+                <div class="holo-circle holo-circle-3"></div>
+
+                <!-- Centered glowing core -->
+                <div class="holo-core-glow"></div>
+                
+                <!-- Central pulsing holographic medical shield + DNA helix -->
+                <svg viewBox="0 0 100 100" style="position: absolute; width: 95px; height: 95px; filter: drop-shadow(0 0 12px var(--auth-neon-purple)); opacity: 0.95; z-index: 10;">
+                    <!-- Pulse cross and scanner nodes -->
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="var(--auth-neon-purple)" stroke-width="1.5" stroke-dasharray="141.37" stroke-dashoffset="0" style="animation: rotateCW 6s linear infinite;" />
+                    <path d="M50,15 L50,85 M15,50 L85,50" stroke="rgba(157, 78, 221, 0.15)" stroke-width="1" />
+                    <!-- Centered glowing medical shield icon shape -->
+                    <path d="M50,28 L72,36 C72,55 58,68 50,72 C42,68 28,55 28,36 Z" 
+                          fill="rgba(0, 242, 254, 0.15)" stroke="var(--auth-neon-blue)" stroke-width="2.5" stroke-linejoin="round" />
+                    
+                    <!-- Pulsing DNA double helix strands inside shield -->
+                    <path d="M42,42 Q46,42 50,48 T58,48 M42,48 Q46,48 50,42 T58,42" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                </svg>
+
+                <!-- Floating 3D Parallax active sensor nodes -->
+                <div class="holo-floating-node hn-1" title="Neural Link Active"><i class="fa-solid fa-brain"></i></div>
+                <div class="holo-floating-node hn-2" title="Biomarker Scan Active"><i class="fa-solid fa-dna"></i></div>
+                <div class="holo-floating-node hn-3" title="Therapeutics Link"><i class="fa-solid fa-pills"></i></div>
+                <div class="holo-floating-node hn-4" title="Firewall Shield"><i class="fa-solid fa-shield-halved"></i></div>
+
+                <!-- Pulsing Holographic ECG waveform base -->
+                <div class="holo-ecg-box">
+                    <svg viewBox="0 0 300 60" style="width: 100%; height: 100%;">
+                        <path class="ecg-path" d="M0,30 L80,30 L90,12 L98,48 L106,26 L114,34 L122,30 L200,30 L208,14 L216,46 L224,24 L232,36 L240,30 L300,30" 
+                              stroke="var(--auth-neon-purple)" stroke-width="2" fill="none" filter="drop-shadow(0 0 4px var(--auth-neon-purple))" 
+                              stroke-dasharray="1000" stroke-dashoffset="1000" style="animation: drawECG 4.5s infinite linear;" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Custom Premium Authentication Logic Controller -->
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

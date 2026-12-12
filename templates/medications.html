@@ -1,0 +1,178 @@
+{% extends "base_auth.html" %}
+
+{% block page_title %}Medication Reminders{% endblock %}
+{% block page_subtitle %}Never miss a dose. Track and manage your prescriptions.{% endblock %}
+
+{% block page_head_links %}
+<!-- SweetAlert2 for beautiful popups -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Flatpickr for multiple dates selection -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block page_styles %}
+<style>
+    .med-item {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 15px 20px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .dark-mode .med-item {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .med-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        border-color: #a259ff;
+    }
+
+    .med-taken {
+        opacity: 0.5;
+        border-color: var(--border-color) !important;
+        background: transparent !important;
+    }
+
+    .med-taken .med-name {
+        text-decoration: line-through;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row g-4 mt-1">
+    <div class="col-md-5">
+        <div class="glass-card position-sticky" style="top: 100px;">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-notes-medical text-primary me-2"></i> Add Prescription</h5>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Medicine Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-solid fa-capsules text-secondary"></i></span>
+                        <input type="text" name="name" class="form-control border-start-0 ps-0" placeholder="e.g. Amoxicillin" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Schedule Dates</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-regular fa-calendar text-secondary"></i></span>
+                        <input type="text" id="datePicker" name="dates" class="form-control border-start-0 ps-0 text-dark bg-white" placeholder="Select multiple dates" style="cursor: pointer;">
+                    </div>
+                    <small class="text-muted d-block mt-1">Leave blank to remind every single day.</small>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Time</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-regular fa-clock text-secondary"></i></span>
+                        <input type="time" name="time" class="form-control border-start-0 ps-0 text-dark bg-white" required>
+                    </div>
+                </div>
+                <button class="btn btn-grad-primary w-100 fw-bold py-2 shadow-sm rounded-pill"><i class="fa-solid fa-plus me-2"></i> Add Reminder</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="glass-card h-100">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-list-check text-success me-2"></i> Your Schedule</h5>
+            <div id="medList">
+                {% for m in medications %}
+                <div class="med-item {{ 'med-taken' if m.taken else '' }}" data-id="{{ m.id }}" data-date="{{ m.date }}" data-time="{{ m.time }}" data-name="{{ m.name }}">
+                    <div>
+                        <h5 class="mb-2 fw-bold med-name" style="color: #a259ff;">{{ m.name }}</h5>
+                        <div class="d-flex align-items-center gap-3">
+                            <small class="text-muted fw-medium"><i class="fa-regular fa-calendar text-secondary me-1"></i> {{ m.date if m.date else 'Everyday' }}</small>
+                            <small class="text-muted fw-medium badge bg-secondary bg-opacity-25 text-body rounded-pill"><i class="fa-regular fa-clock me-1"></i> {{ m.time }}</small>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        {% if not m.taken %}
+                        <form method="POST" class="m-0">
+                            <input type="hidden" name="id" value="{{ m.id }}">
+                            <button name="taken" class="btn btn-sm btn-success rounded-circle shadow-sm" style="width: 36px; height: 36px;" title="Mark as taken">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3 py-2"><i class="fa-solid fa-check-double me-1"></i> Taken</span>
+                        {% endif %}
+                        <form method="POST" class="m-0 ms-2">
+                            <input type="hidden" name="id" value="{{ m.id }}">
+                            <button name="delete" class="btn btn-sm btn-outline-danger border-0" title="Delete Reminder">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted opacity-75">
+                    <i class="fa-solid fa-pills fa-2x mb-3 d-block"></i>
+                    <p class="mb-0 fw-medium">No medications added to your schedule.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    // Basic JS Notification logic for Medication Reminders
+    function checkReminders() {
+        const now = new Date();
+        const currentHours = String(now.getHours()).padStart(2, '0');
+        const currentMins = String(now.getMinutes()).padStart(2, '0');
+        const currentTime = `${currentHours}:${currentMins}`;
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const todayDate = `${year}-${month}-${day}`;
+
+        document.querySelectorAll('.med-item').forEach(item => {
+            if (!item.classList.contains('med-taken')) {
+                const medTime = item.getAttribute('data-time');
+                const medDate = item.getAttribute('data-date');
+
+                if (currentTime === medTime && (!medDate || medDate === todayDate)) {
+                    const name = item.getAttribute('data-name');
+                    const storageKey = `med_alert_${item.getAttribute('data-id')}_${now.toDateString()}`;
+                    
+                    if (!localStorage.getItem(storageKey)) {
+                        Swal.fire({
+                            title: '⏰ Medication Time!',
+                            html: `It is time to take your medication:<br><strong style="font-size: 1.5em; color: #a259ff; display: inline-block; margin-top: 10px;">${name}</strong><br><br><span style="font-size: 0.9em; opacity: 0.8;">An email reminder has also been sent.</span>`,
+                            icon: 'info',
+                            confirmButtonText: 'Got it!',
+                            confirmButtonColor: '#a259ff',
+                            background: document.body.classList.contains('dark-mode') ? '#1c1f26' : '#fff',
+                            color: document.body.classList.contains('dark-mode') ? '#f1f3f5' : '#333'
+                        });
+                        localStorage.setItem(storageKey, true);
+                    }
+                }
+            }
+        });
+    }
+
+    setInterval(checkReminders, 60000);
+    setTimeout(checkReminders, 1000);
+
+    flatpickr("#datePicker", {
+        mode: "multiple",
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        theme: document.body.classList.contains('dark-mode') ? "dark" : "light"
+    });
+</script>
+{% endblock %}

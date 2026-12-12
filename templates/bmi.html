@@ -1,0 +1,256 @@
+{% extends "base_auth.html" %}
+
+{% block page_title %}BMI Calculator{% endblock %}
+{% block page_subtitle %}Track your body mass index, caloric needs, and personalized nutrition{% endblock %}
+
+{% block page_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="text-center mb-5 mt-3">
+                <div class="d-inline-flex justify-content-center align-items-center rounded-circle mb-3" style="width: 80px; height: 80px; background: rgba(255, 193, 7, 0.1);">
+                    <i class="fa-solid fa-weight-scale fa-3x text-warning"></i>
+                </div>
+                <h3 class="fw-bold">Calculate Your BMI</h3>
+                <p class="text-muted">Enter your details to generate your personalized health metrics.</p>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted letter-spacing-1">Age</label>
+                    <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-calendar-days"></i></span>
+                        <input type="number" id="age" class="form-control border-start-0 ps-2" placeholder="e.g. 25" min="2" max="120" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted letter-spacing-1">Gender</label>
+                    <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-venus-mars"></i></span>
+                        <select id="gender" class="form-select border-start-0 ps-2" required>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted letter-spacing-1">Weight (kg)</label>
+                    <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-weight-hanging"></i></span>
+                        <input type="number" id="weight" class="form-control border-start-0 ps-2" placeholder="e.g. 70" step="0.1" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted letter-spacing-1">Height (cm)</label>
+                    <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-ruler-vertical"></i></span>
+                        <input type="number" id="height" class="form-control border-start-0 ps-2" placeholder="e.g. 175" step="0.1" required>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-warning btn-lg w-100 fw-bold text-dark rounded-pill py-3 text-uppercase letter-spacing-1" onclick="calculateBMI()" style="box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4); transition: transform 0.2s;">
+                <i class="fa-solid fa-calculator me-2"></i> Calculate Metrics
+            </button>
+            
+            <div id="result" class="mt-5 d-none animation-fade-in">
+                <!-- Injected via JS -->
+                 <h4 id="bmiValue" class="mb-4 fw-bold text-center"></h4>
+                 <div id="bmiCategory"></div>
+                 
+                 <div class="mt-4 pt-4 border-top">
+                     <h6 class="fw-bold mb-3 text-muted text-uppercase small">BMI Scale Reference</h6>
+                     <div class="d-flex justify-content-between mb-2 small fw-medium">
+                         <span><i class="fa-solid fa-circle text-info me-2"></i>Underweight</span>
+                         <span>&lt; 18.5</span>
+                     </div>
+                     <div class="d-flex justify-content-between mb-2 small fw-medium">
+                         <span><i class="fa-solid fa-circle text-success me-2"></i>Normal Weight</span>
+                         <span>18.5 - 24.9</span>
+                     </div>
+                     <div class="d-flex justify-content-between mb-2 small fw-medium">
+                         <span><i class="fa-solid fa-circle text-warning me-2"></i>Overweight</span>
+                         <span>25.0 - 29.9</span>
+                     </div>
+                     <div class="d-flex justify-content-between small fw-medium">
+                         <span><i class="fa-solid fa-circle text-danger me-2"></i>Obesity</span>
+                         <span>&ge; 30.0</span>
+                     </div>
+                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .animation-fade-in { animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .metric-box { background: rgba(0,0,0,0.03); border-radius: 12px; padding: 20px; border: 1px solid var(--border-color); }
+    .dark-mode .metric-box { background: rgba(255,255,255,0.03); }
+</style>
+<script>
+    function calculateBMI() {
+        const age = parseInt(document.getElementById('age').value);
+        const gender = document.getElementById('gender').value;
+        const weight = parseFloat(document.getElementById('weight').value);
+        const heightCm = parseFloat(document.getElementById('height').value);
+        
+        if (!age || age < 2 || !weight || !heightCm || weight <= 0 || heightCm <= 0) {
+            alert("Please enter valid age, weight and height!");
+            return;
+        }
+        
+        const heightM = heightCm / 100;
+        const bmi = (weight / (heightM * heightM)).toFixed(1);
+        
+        let category = "";
+        let bgClass = "";
+        let textColor = "";
+        let note = "";
+
+        if (gender === 'female' && age >= 18 && age < 65) {
+            note += "<p class='mt-3 mb-0 small text-muted'><i class='fa-solid fa-venus text-pink px-1'></i> Note: Women naturally carry higher body fat percentages than men, but WHO BMI guidelines remain the same for both.</p>";
+        } else if (gender === 'male' && age >= 18 && age < 65) {
+            note += "<p class='mt-3 mb-0 small text-muted'><i class='fa-solid fa-mars text-primary px-1'></i> Note: Highly muscular men may evaluate as 'Overweight' due to high muscle mass rather than excess fat.</p>";
+        }
+
+        if (age >= 65) {
+            note = "<p class='mt-3 mb-0 small text-muted'><i class='fa-solid fa-info-circle text-info px-1'></i> Target BMI for Seniors (65+) is generally 22.0 - 27.0 to protect against osteoporosis and malnourishment.</p>";
+            if (bmi < 22.0) {
+                category = "Underweight"; textColor = "text-info";
+            } else if (bmi >= 22.0 && bmi <= 27.0) {
+                category = "Normal Weight"; textColor = "text-success";
+            } else if (bmi > 27.0 && bmi <= 29.9) {
+                category = "Overweight"; textColor = "text-warning";
+            } else {
+                category = "Obesity"; textColor = "text-danger";
+            }
+        } else {
+            if (age < 18) {
+                note = "<p class='mt-3 mb-0 small text-muted'><i class='fa-solid fa-info-circle text-info px-1'></i> For children and teens, BMI is typically evaluated using age-based percentiles rather than strict numbers.</p>";
+            }
+            if (bmi < 18.5) {
+                category = "Underweight"; textColor = "text-info";
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                category = "Normal Weight"; textColor = "text-success";
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                category = "Overweight"; textColor = "text-warning";
+            } else {
+                category = "Obesity"; textColor = "text-danger";
+            }
+        }
+
+        // --- Nutrition Estimation ---
+        let bmr;
+        if (gender === 'male') {
+            bmr = (10 * weight) + (6.25 * heightCm) - (5 * age) + 5;
+        } else if (gender === 'female') {
+            bmr = (10 * weight) + (6.25 * heightCm) - (5 * age) - 161;
+        } else {
+            const maleBmr = (10 * weight) + (6.25 * heightCm) - (5 * age) + 5;
+            const femaleBmr = (10 * weight) + (6.25 * heightCm) - (5 * age) - 161;
+            bmr = (maleBmr + femaleBmr) / 2;
+        }
+        
+        let tdee = bmr * 1.375;
+        let targetCalories = tdee;
+        let goalText = "Maintain Weight";
+        
+        if (bmi < 18.5) {
+            targetCalories = tdee + 500;
+            goalText = "Gain Weight (Surplus)";
+        } else if ((age < 65 && bmi >= 25) || (age >= 65 && bmi > 27)) {
+            targetCalories = tdee - 500;
+            goalText = "Lose Weight (Deficit)";
+        }
+        targetCalories = Math.round(targetCalories);
+
+        const proteinMin = Math.round(weight * 1.2);
+        const proteinMax = Math.round(weight * 1.6);
+        
+        const nutritionHtml = `
+            <div class='metric-box mt-4 mb-4'>
+                <h6 class='fw-bold mb-3 text-primary d-flex align-items-center'><i class='fa-solid fa-fire me-2'></i> Daily Nutrition Estimate</h6>
+                <div class='row g-3'>
+                    <div class='col-sm-4'>
+                        <div class='p-3 border rounded-3 bg-transparent text-center'>
+                            <div class='small text-muted mb-1 text-uppercase fw-bold letter-spacing-1'>Goal</div>
+                            <div class='fw-bold'>${goalText}</div>
+                        </div>
+                    </div>
+                    <div class='col-sm-4'>
+                        <div class='p-3 border rounded-3 bg-transparent text-center border-success'>
+                            <div class='small text-muted mb-1 text-uppercase fw-bold letter-spacing-1'>Calories</div>
+                            <div class='fw-bold text-success'>~${targetCalories} kcal</div>
+                        </div>
+                    </div>
+                    <div class='col-sm-4'>
+                        <div class='p-3 border rounded-3 bg-transparent text-center border-danger'>
+                            <div class='small text-muted mb-1 text-uppercase fw-bold letter-spacing-1'>Protein</div>
+                            <div class='fw-bold text-danger'>${proteinMin}g - ${proteinMax}g</div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+        // --- Diet Recommendations ---
+        let dietAdvice = "";
+        let dietFoods = [];
+        
+        if (category === "Underweight") {
+            dietAdvice = "Focus on nutrient-dense foods to hit your caloric surplus goal safely.";
+            dietFoods = ["Nuts & Nut Butters", "Whole milk & Full-fat dairy", "Complex carbs (oats, pasta)", "Healthy fats (avocado, olive oil)"];
+        } else if (category === "Normal Weight") {
+            dietAdvice = "Maintain a balanced and varied diet for ongoing optimal health.";
+            dietFoods = ["Lean proteins (chicken, fish)", "Whole grains (quinoa, brown rice)", "Plenty of leafy greens", "Fresh fruits in moderation"];
+        } else {
+            dietAdvice = "Focus on high-volume, low-calorie foods that keep you full while hitting your deficit.";
+            dietFoods = ["High-fiber veggies (broccoli, beans)", "Lean proteins (egg whites, fish)", "Berries for sweets", "Drink water before meals"];
+        }
+        
+        const dietItems = dietFoods.map(food => `<div class='col-sm-6'><div class='d-flex align-items-center'><i class='fa-solid fa-check text-success me-2'></i><span class='small fw-medium'>${food}</span></div></div>`).join("");
+        const dietHtml = `
+            <div class='metric-box'>
+                <h6 class='fw-bold mb-2 text-success d-flex align-items-center'><i class='fa-solid fa-leaf me-2'></i> Dietary Recommendations</h6>
+                <p class='small text-muted mb-3'>${dietAdvice}</p>
+                <div class='row g-2'>
+                    ${dietItems}
+                </div>
+            </div>`;
+
+        // --- BMI Meter Graphic ---
+        let percent = ((bmi - 15) / 25) * 100;
+        if (percent < 0) percent = 0;
+        if (percent > 100) percent = 100;
+        
+        const meterHtml = `
+        <div class="mt-3 mb-4">
+            <div class="d-flex justify-content-between text-muted mb-2 px-1" style="font-size: 0.75rem; font-weight: 600;">
+                <span>15</span>
+                <span>18.5</span>
+                <span>25</span>
+                <span>30</span>
+                <span>40+</span>
+            </div>
+            <div class="position-relative" style="height: 14px; background: linear-gradient(to right, #0dcaf0 0%, #0dcaf0 14%, #198754 14%, #198754 40%, #ffc107 40%, #ffc107 60%, #dc3545 60%, #dc3545 100%); border-radius: 7px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);">
+                <div class="position-absolute top-0" style="left: ${percent}%; width: 6px; height: 22px; background-color: var(--text-color); transform: translate(-50%, -4px); box-shadow: 0 0 0 3px var(--card-bg), 0 2px 5px rgba(0,0,0,0.3); border-radius: 3px; transition: left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);"></div>
+            </div>
+        </div>`;
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.classList.remove('d-none');
+        
+        document.getElementById('bmiValue').innerHTML = "Your BMI: <span class='" + textColor + "'>" + bmi + "</span>" + meterHtml;
+        
+        const catDiv = document.getElementById('bmiCategory');
+        catDiv.innerHTML = "<div class='text-center'><h4 class='fw-bold text-uppercase letter-spacing-1 " + textColor + "'>" + category + "</h4>" + note + "</div>" + nutritionHtml + dietHtml;
+    }
+</script>
+{% endblock %}

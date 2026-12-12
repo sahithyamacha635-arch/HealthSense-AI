@@ -1,0 +1,160 @@
+{% extends "base_auth.html" %}
+
+{% block page_title %}User Profile{% endblock %}
+{% block page_subtitle %}Manage your personal details and view health statistics.{% endblock %}
+
+{% block page_styles %}
+<style>
+    .profile-card {
+        border-top: 4px solid #4facfe;
+    }
+    
+    .qr-card {
+        background: linear-gradient(145deg, var(--card-bg) 0%, rgba(220, 53, 69, 0.05) 100%);
+        border: 2px solid rgba(220, 53, 69, 0.2);
+    }
+    
+    #qrcode img {
+        margin: 0 auto;
+        border: 8px solid white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .stat-box {
+        transition: transform 0.2s;
+    }
+    .stat-box:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row g-4">
+    <!-- Profile Form -->
+    <div class="col-lg-8">
+        <div class="glass-card profile-card mb-4">
+            <h5 class="fw-bold mb-4 text-primary"><i class="fa-solid fa-user-pen me-2"></i> Personal Details</h5>
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Full Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ user_info.get('name', session.get('user_name', session.get('user', ''))) }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Email <i class="fa-solid fa-lock text-warning ms-1" title="Managed by Google Login"></i></label>
+                        <input class="form-control" value="{{ user_info.get('email', '') }}" disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Phone</label>
+                        <input type="tel" name="phone" class="form-control" value="{{ user_info.get('phone', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Age</label>
+                        <input type="number" name="age" class="form-control" value="{{ user_info.get('age', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Gender</label>
+                        <select name="gender" class="form-select">
+                            <option value="Male" {% if user_info.get('gender')=='Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if user_info.get('gender')=='Female' %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if user_info.get('gender')=='Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Blood Group</label>
+                        <select name="blood_group" class="form-select">
+                            <option value="" {% if not user_info.get('blood_group') %}selected{% endif %}>Select Blood Group</option>
+                            <option value="A+" {% if user_info.get('blood_group') == 'A+' %}selected{% endif %}>A+</option>
+                            <option value="A-" {% if user_info.get('blood_group') == 'A-' %}selected{% endif %}>A-</option>
+                            <option value="B+" {% if user_info.get('blood_group') == 'B+' %}selected{% endif %}>B+</option>
+                            <option value="B-" {% if user_info.get('blood_group') == 'B-' %}selected{% endif %}>B-</option>
+                            <option value="AB+" {% if user_info.get('blood_group') == 'AB+' %}selected{% endif %}>AB+</option>
+                            <option value="AB-" {% if user_info.get('blood_group') == 'AB-' %}selected{% endif %}>AB-</option>
+                            <option value="O+" {% if user_info.get('blood_group') == 'O+' %}selected{% endif %}>O+</option>
+                            <option value="O-" {% if user_info.get('blood_group') == 'O-' %}selected{% endif %}>O-</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Allergies</label>
+                        <input type="text" name="allergies" class="form-control" value="{{ user_info.get('allergies', '') }}" placeholder="e.g. Peanuts, Penicillin">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Chronic Diseases</label>
+                        <input type="text" name="chronic_diseases" class="form-control" value="{{ user_info.get('chronic_diseases', '') }}" placeholder="e.g. Asthma, Diabetes">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-grad-primary mt-4 w-100 py-2 shadow-sm rounded-pill"><i class="fa-solid fa-floppy-disk me-2"></i> Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Health Insights -->
+        <div class="glass-card border-warning border-opacity-50 border-2">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-chart-pie text-warning me-2"></i> Activity Insights</h5>
+            <div class="row text-center g-3">
+                <div class="col-md-6">
+                    <div class="stat-box border rounded-3 p-4 bg-primary bg-opacity-10 border-primary border-opacity-25 h-100 d-flex flex-column justify-content-center">
+                        <h6 class="text-uppercase small fw-bold text-muted letter-spacing-1 mb-2">Total Analyses Run</h6>
+                        <h2 class="text-primary fw-bold mb-0">{{ total_searches['t'] if total_searches else 0 }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-box border rounded-3 p-4 bg-danger bg-opacity-10 border-danger border-opacity-25 h-100 d-flex flex-column justify-content-center">
+                        <h6 class="text-uppercase small fw-bold text-muted letter-spacing-1 mb-2">Most Common Symptom</h6>
+                        <h3 class="text-danger fw-bold mb-0 text-capitalize">{{ most_common[0] if most_common else 'None Yet' }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency QR Card -->
+    <div class="col-lg-4">
+        <div class="glass-card qr-card text-center overflow-hidden p-0 position-relative">
+            <div class="bg-danger text-white py-4 px-3">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-address-card me-2"></i> Emergency QR</h5>
+            </div>
+            <div class="p-4">
+                <p class="small text-muted mb-4 fw-medium">First Responders: Scan this code for critical patient medical data.</p>
+                <div id="qrcode" class="d-flex justify-content-center mb-4"></div>
+                
+                <div class="text-start bg-body-tertiary rounded-3 p-3 border border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small fw-bold text-uppercase">Blood Type</span>
+                        <span class="fw-bold text-danger">{{ user_info.get('blood_group', 'Not Set') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted small fw-bold text-uppercase">Allergies</span>
+                        <span class="fw-medium text-end ps-3">{{ user_info.get('allergies', 'None recorded') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    // Safely extract info
+    const name = {{ user_info.get('name', '') | tojson | safe }};
+    const blood = {{ user_info.get('blood_group', '') | tojson | safe }};
+    const allergies = {{ user_info.get('allergies', '') | tojson | safe }};
+    const chronic = {{ user_info.get('chronic_diseases', '') | tojson | safe }};
+    const phone = {{ user_info.get('phone', '') | tojson | safe }};
+
+    // Standard vCard format so smartphone cameras prompt to open it
+    const qrData = `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${phone}\nNOTE:EMERGENCY INFO | Blood: ${blood} | Allergies: ${allergies} | Chronic: ${chronic}\nEND:VCARD`;
+
+    new QRCode(document.getElementById("qrcode"), {
+        text: qrData,
+        width: 160,
+        height: 160,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+    });
+</script>
+{% endblock %}

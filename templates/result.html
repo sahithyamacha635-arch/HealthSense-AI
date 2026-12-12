@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+
+{% block title %}Result | HealthSense{% endblock %}
+{% block body_class %}dark-mode{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Specific result page styling */
+    .result-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .nav-strip {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: rgba(13, 110, 253, 0.1);
+    }
+    
+    .nav-strip-shared {
+        background: rgba(108, 117, 125, 0.1);
+    }
+
+    .dark-mode .nav-strip {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    .severity-badge {
+        font-size: 1rem;
+        padding: 8px 24px;
+        border-radius: 50px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .chip-display {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(13, 110, 253, 0.15);
+        color: #0d6efd;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 600;
+        margin: 4px;
+        border: 1px solid rgba(13, 110, 253, 0.2);
+    }
+
+    .dark-mode .chip-display {
+        background: rgba(79, 172, 254, 0.15);
+        color: #4facfe;
+        border-color: rgba(79, 172, 254, 0.3);
+    }
+
+    .list-group-item {
+        background-color: transparent;
+        color: var(--text-color);
+        border-color: var(--border-color);
+        padding: 12px 20px;
+    }
+
+    .followup-box {
+        background: linear-gradient(145deg, rgba(13, 110, 253, 0.05) 0%, rgba(13, 110, 253, 0.01) 100%);
+        border-left: 4px solid #0d6efd;
+    }
+
+    .btn-pill {
+        border-radius: 50px;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .btn-pill:hover {
+        transform: scale(1.1);
+    }
+
+    .fab-container {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        z-index: 1000;
+    }
+    
+    /* Content Card Titles */
+    .content-card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Animations & Hover Effects */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animated-card {
+        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+
+    .glass-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .glass-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(13, 110, 253, 0.3);
+    }
+
+    .dark-mode .glass-card:hover { border-color: rgba(79, 172, 254, 0.4); }
+
+    .list-group-item {
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+    }
+
+    .list-group-item:hover {
+        background-color: rgba(13, 110, 253, 0.05) !important;
+        transform: translateX(4px);
+        border-left-color: #00f2fe;
+        color: var(--text-color);
+    }
+
+    .dark-mode .list-group-item:hover {
+        background-color: rgba(79, 172, 254, 0.1) !important;
+        border-left-color: #00f2fe;
+    }
+
+    .chip-display {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .chip-display:hover {
+        transform: scale(1.05) translateY(-2px);
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+    }
+
+    .severity-badge {
+        animation: pulseBadge 2.5s infinite;
+    }
+
+    @keyframes pulseBadge {
+        0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Navigation Strip -->
+{% if not shared %}
+<div class="nav-strip py-3 px-4 d-flex justify-content-between align-items-center">
+    <a href="/dashboard" class="text-decoration-none fw-bold" style="color: var(--text-color);">
+        <i class="fa-solid fa-arrow-left me-2"></i> Back to Dashboard
+    </a>
+    <div>
+        <button id="themeBtn" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold" onclick="toggleDarkMode()">
+            ☀️ Light Mode
+        </button>
+    </div>
+</div>
+{% else %}
+<div class="nav-strip nav-strip-shared py-3 px-4 text-center">
+    <strong class="text-muted"><i class="fa-solid fa-file-medical me-2"></i> HealthSense Shared Report</strong>
+</div>
+{% endif %}
+
+<div class="result-container">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5 gap-3">
+        <h2 class="fw-bold mb-0"><i class="fa-solid fa-receipt text-primary me-2"></i> Analysis Report</h2>
+        <div class="severity-badge shadow-sm
+        {% if result.severity and 'high' in result.severity.lower() or 'severe' in result.severity.lower() %} bg-danger text-white
+        {% elif result.severity and ('moderate' in result.severity.lower() or 'medium' in result.severity.lower()) %} bg-warning text-dark
+        {% elif result.severity and 'not ' in result.severity.lower() %} bg-secondary text-white
+        {% else %} bg-success text-white {% endif %}">
+            <i class="fa-solid fa-circle-exclamation me-1 opacity-75"></i> Severity: {{ result.severity | default('Unknown') }}
+        </div>
+    </div>
+
+    <!-- Symptoms Display -->
+    <div class="glass-card mb-4 border-primary border-opacity-50 animated-card stagger-1">
+        <h5 class="content-card-title text-primary m-0 border-0 pb-3"><i class="fa-solid fa-user-injured text-primary opacity-75"></i> Presented Symptoms</h5>
+        <div class="d-flex flex-wrap gap-2">
+            {% for sym in symptom.split(',') %}
+            {% if sym.strip() %}
+            <span class="chip-display">{{ sym.strip()|capitalize }}</span>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- AI Follow-up Questions -->
+    {% if not shared and result.follow_up_questions and result.follow_up_questions|length > 0 %}
+    <div class="glass-card mb-4 followup-box border-top-0 border-end-0 border-bottom-0 shadow-sm animated-card stagger-2">
+        <h5 class="content-card-title text-primary"><i class="fa-solid fa-clipboard-question text-primary opacity-75"></i> AI Needs Clarification</h5>
+        <p class="text-muted small">Your symptoms are a bit broad. To give you a more accurate diagnosis, please answer:</p>
+
+        <form action="/analyze" method="POST" class="mt-3">
+            <input type="hidden" name="symptom" value="{{ symptom }}">
+            <div class="mb-3">
+                <ul class="mb-3 list-unstyled">
+                    {% for q in result.follow_up_questions %}
+                    <li class="mb-2"><strong class="text-primary me-1">Q:</strong> <span class="fw-medium">{{ q }}</span></li>
+                    {% endfor %}
+                </ul>
+                <textarea name="follow_up_answers" class="form-control bg-body-tertiary" rows="3" placeholder="Type your answers here..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-grad-primary btn-sm px-4 rounded-pill fw-bold shadow-sm" onclick="this.form.symptom.value = 'Original: ' + this.form.symptom.value + '. Clarification: ' + this.form.follow_up_answers.value;">Refine Analysis <i class="fa-solid fa-arrow-rotate-right ms-1"></i></button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <!-- Left Column -->
+        <div class="col-md-6 animated-card stagger-2">
+            <div class="glass-card h-100 p-0 overflow-hidden">
+                <h5 class="content-card-title px-4 pt-4 m-0 text-muted border-0"><i class="fa-solid fa-virus text-info opacity-75"></i> Possible Causes</h5>
+                <ul class="list-group list-group-flush border-top border-secondary border-opacity-10 mt-3">
+                    {% for c in result.causes %}
+                    <li class="list-group-item px-4 border-bottom border-secondary border-opacity-10"><i class="fa-solid fa-caret-right text-info me-2"></i>{{ c }}</li>
+                    {% else %}
+                    <li class="list-group-item px-4 text-muted border-0">No specific causes identified.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-md-6 animated-card stagger-3">
+            <div class="glass-card h-100 p-0 overflow-hidden border-danger border-opacity-25 bg-danger bg-opacity-10">
+                <h5 class="content-card-title px-4 pt-4 m-0 text-danger border-0"><i class="fa-solid fa-triangle-exclamation text-danger opacity-75"></i> Watch out for these symptoms</h5>
+                <ul class="list-group list-group-flush border-top border-danger border-opacity-10 mt-3">
+                    {% for s in result.symptoms %}
+                    <li class="list-group-item bg-transparent px-4 border-bottom border-danger border-opacity-10 text-danger"><i class="fa-solid fa-caret-right opacity-75 me-2"></i>{{ s }}</li>
+                    {% else %}
+                    <li class="list-group-item bg-transparent px-4 text-muted border-0">None specified.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicines -->
+    <div class="glass-card mb-4 border-success border-opacity-25 p-0 overflow-hidden animated-card stagger-4">
+        <div class="bg-success bg-opacity-10 px-4 py-3 border-bottom border-success border-opacity-10">
+            <h5 class="m-0 text-success fw-bold"><i class="fa-solid fa-pills me-2 opacity-75"></i> Recommended Medicines <span class="small fw-normal opacity-75 ms-2">(Consult Doctor)</span></h5>
+        </div>
+        <div class="p-4">
+            <div class="row g-3">
+                {% for med in result.medicines %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="border rounded-3 p-3 h-100 position-relative bg-body-tertiary bg-opacity-50 border-success border-opacity-25 hover-shadow transition">
+                        <h6 class="fw-bold text-success mb-3">{{ med.name }}</h6>
+                        <p class="mb-2 pe-2 small"><strong class="text-muted"><i class="fa-solid fa-check text-success opacity-50 me-1"></i> Uses:</strong> {{ med.uses }}</p>
+                        <p class="mb-3 pe-2 small"><strong class="text-muted"><i class="fa-solid fa-clock text-warning opacity-50 me-1"></i> Dosage:</strong> {{ med.dosage }}</p>
+                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill w-100 mt-auto" onclick="showMedicine('{{ med.name|escape }}', '{{ med.uses|escape }}', '{{ med.dosage|escape }}', '{{ med.precautions|escape }}')">
+                            Precautions <i class="fa-solid fa-circle-info ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <p class="text-muted text-center py-4"><i class="fa-solid fa-prescription fa-2x mb-2 opacity-25 d-block"></i>No specific medications recommended without physical checkup.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Ayurvedic -->
+        <div class="col-md-4 animated-card stagger-5">
+            <div class="glass-card h-100 p-0 overflow-hidden">
+                <h5 class="content-card-title px-4 pt-4 m-0 text-success border-0"><i class="fa-solid fa-leaf text-success opacity-75"></i> Ayurvedic</h5>
+                <ul class="list-group list-group-flush border-top border-secondary border-opacity-10 mt-3">
+                    {% for a in result.ayurvedic %}
+                    <li class="list-group-item px-4 border-bottom border-secondary border-opacity-10 small">{{ a }}</li>
+                    {% else %}
+                    <li class="list-group-item px-4 text-muted small border-0">None listed.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <!-- Diet -->
+        <div class="col-md-4 animated-card stagger-5" style="animation-delay: 0.6s;">
+            <div class="glass-card h-100 p-0 overflow-hidden">
+                <h5 class="content-card-title px-4 pt-4 m-0 text-info border-0"><i class="fa-solid fa-utensils text-info opacity-75"></i> Diet</h5>
+                <ul class="list-group list-group-flush border-top border-secondary border-opacity-10 mt-3">
+                    {% for d in result.diet %}
+                    <li class="list-group-item px-4 border-bottom border-secondary border-opacity-10 small">{{ d }}</li>
+                    {% else %}
+                    <li class="list-group-item px-4 text-muted small border-0">None listed.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <!-- Precautions -->
+        <div class="col-md-4 animated-card stagger-5" style="animation-delay: 0.7s;">
+            <div class="glass-card h-100 p-0 overflow-hidden border-secondary border-opacity-50">
+                <h5 class="content-card-title px-4 pt-4 m-0 text-muted border-0"><i class="fa-solid fa-hand-holding-medical opacity-75"></i> Precautions</h5>
+                <ul class="list-group list-group-flush border-top border-secondary border-opacity-10 mt-3">
+                    {% for p in result.precautions %}
+                    <li class="list-group-item px-4 border-bottom border-secondary border-opacity-10 small">{{ p }}</li>
+                    {% else %}
+                    <li class="list-group-item px-4 text-muted small border-0">None listed.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Suggestion -->
+    <div class="glass-card bg-primary bg-opacity-10 border-primary border-opacity-50 shadow-sm p-4 text-center text-md-start d-flex flex-column flex-md-row align-items-center justify-content-between mb-4 animated-card" style="animation-delay: 0.8s;">
+        <div class="">
+            <h5 class="mb-3 text-primary fw-bold"><i class="fa-solid fa-user-doctor me-2"></i> Doctor Suggestion</h5>
+            <p class="mb-3 fw-medium" style="color: var(--text-color);">{{ result.doctor }}</p>
+            {% if result.specialist_type and result.specialist_type != "Not specified" %}
+            <div class="fw-bold text-white bg-primary d-inline-block px-3 py-1 rounded-pill small shadow-sm">
+                Recommended Specialist: {{ result.specialist_type }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="mt-4 mt-md-0 d-flex flex-column gap-2 min-vw-md-25">
+            {% set spec = result.specialist_type if result.specialist_type and result.specialist_type != "Not specified" else "Doctor" %}
+            <button class="btn btn-grad-primary shadow px-4 py-2 rounded-pill fw-bold" onclick="findSpecialist('{{ spec }}')">
+                <i class="fa-solid fa-map-location-dot me-2"></i> Find {{ spec }} Near Me
+            </button>
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="alert alert-secondary border-start border-4 border-secondary shadow-sm glass-card border-top-0 border-end-0 border-bottom-0 py-3 mb-5 rounded-end-3 rounded-start-0 animated-card" style="background: rgba(108, 117, 125, 0.05); animation-delay: 0.9s;">
+        <i class="fa-solid fa-circle-info text-secondary me-2"></i> <strong class="text-secondary">Medical Disclaimer:</strong> This platform provides general health guidance based on AI patterns and is not a substitute for professional medical advice, diagnosis, or treatment. Protect your health and always consult a doctor physically.
+    </div>
+
+</div>
+
+<!-- Modal for Medicine Details -->
+<div class="modal fade" id="medicineModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-0 overflow-hidden border-success border-opacity-50">
+            <div class="modal-header border-bottom border-secondary border-opacity-10 pt-4 px-4">
+                <h5 id="medTitle" class="modal-title fw-bold text-success"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(var(--invert-icon, 1));"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-4">
+                    <strong class="text-muted small text-uppercase letter-spacing-1 d-block mb-2"><i class="fa-solid fa-check-double text-primary opacity-75 me-1"></i> Uses</strong>
+                    <div id="medUses" class="fw-medium"></div>
+                </div>
+                <div class="mb-4">
+                    <strong class="text-muted small text-uppercase letter-spacing-1 d-block mb-2"><i class="fa-solid fa-prescription-bottle text-warning opacity-75 me-1"></i> Dosage</strong>
+                    <div id="medDosage" class="fw-medium"></div>
+                </div>
+                <div class="alert alert-warning mb-0 border-warning border-opacity-25 bg-warning bg-opacity-10 text-dark">
+                    <strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Precautions:</strong> <span id="medPrecautions"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Buttons -->
+<div class="fab-container">
+    <button onclick="findPharmacy()" class="btn btn-success btn-pill shadow fs-5" data-bs-toggle="tooltip" data-bs-placement="left" title="Find Pharmacy">
+        <i class="fa-solid fa-store w-100 h-100 d-flex align-items-center justify-content-center text-white"></i>
+    </button>
+    {% if not shared and history_id %}
+    <a href="/download_pdf/{{ history_id }}" class="btn btn-danger btn-pill shadow fs-5" data-bs-toggle="tooltip" data-bs-placement="left" title="Download PDF">
+        <i class="fa-solid fa-file-pdf w-100 h-100 d-flex align-items-center justify-content-center text-white"></i>
+    </a>
+    <button onclick="shareReport('{{ history_id }}')" class="btn btn-info btn-pill shadow fs-5" id="shareBtn" data-bs-toggle="tooltip" data-bs-placement="left" title="Share Report">
+        <i class="fa-solid fa-share-nodes w-100 h-100 d-flex align-items-center justify-content-center text-white" id="shareIcon"></i>
+    </button>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+
+    function showMedicine(name, uses, dosage, precautions) {
+        document.getElementById("medTitle").innerText = name;
+        document.getElementById("medUses").innerText = uses;
+        document.getElementById("medDosage").innerText = dosage;
+        document.getElementById("medPrecautions").innerText = precautions;
+        new bootstrap.Modal(document.getElementById('medicineModal')).show();
+    }
+
+    function findSpecialist(specialist) {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                window.open(`https://www.google.com/maps/search/${specialist}+near+me/@${pos.coords.latitude},${pos.coords.longitude},14z`);
+            });
+        } else {
+            window.open(`https://www.google.com/maps/search/${specialist}+near+me`);
+        }
+    }
+
+    function findPharmacy() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                window.open(`https://www.google.com/maps/search/pharmacy+near+me/@${pos.coords.latitude},${pos.coords.longitude},14z`);
+            });
+        } else {
+            window.open(`https://www.google.com/maps/search/pharmacy+near+me`);
+        }
+    }
+
+    function shareReport(id) {
+        const btnIcon = document.getElementById('shareIcon');
+        const originalIcon = btnIcon.className;
+        btnIcon.className = "fa-solid fa-spinner fa-spin w-100 h-100 d-flex align-items-center justify-content-center text-white";
+
+        fetch(`/share_report/${id}`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const link = window.location.origin + '/shared/' + data.hash;
+                    navigator.clipboard.writeText(link).then(() => {
+                        btnIcon.className = "fa-solid fa-check w-100 h-100 d-flex align-items-center justify-content-center text-white";
+                        setTimeout(() => { btnIcon.className = originalIcon; }, 3000);
+                    });
+                } else {
+                    alert("Failed to generate link.");
+                    btnIcon.className = originalIcon;
+                }
+            });
+    }
+
+    // THEME LOGIC
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        const isDark = document.body.classList.contains("dark-mode");
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+        const tbtn = document.getElementById("themeBtn");
+        if (tbtn) tbtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+        document.documentElement.style.setProperty('--invert-icon', isDark ? '1' : '0');
+    }
+
+    if (localStorage.getItem("theme") === "light") {
+        document.body.classList.remove("dark-mode");
+        const tbtn = document.getElementById("themeBtn");
+        if (tbtn) tbtn.textContent = "🌙 Dark Mode";
+        document.documentElement.style.setProperty('--invert-icon', '0');
+    } else {
+        document.documentElement.style.setProperty('--invert-icon', '1');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}HealthSense | Secure Login{% endblock %}
+
+{% block body_class %}dark-mode{% endblock %}
+
+{% block head_links %}
+<!-- Custom Premium Authentication Stylesheet -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="auth-page-container">
+    <!-- Shared Liquid Background Mesh Gradients -->
+    <div class="auth-liquid-bg">
+        <div class="auth-blob auth-blob-cyan"></div>
+        <div class="auth-blob auth-blob-purple"></div>
+        <div class="auth-blob auth-blob-blue"></div>
+    </div>
+
+    <!-- Defocus Glowing Canvas Particles -->
+    <canvas id="auth-particles"></canvas>
+
+    <!-- Glassmorphic Grid Grid Split Screen -->
+    <div class="auth-split-grid">
+        
+        <!-- Left Column: Authentication Form Card -->
+        <div class="auth-form-column">
+            <div class="auth-glass-card">
+                
+                <!-- Cybernetic Diagnostic Logo Header -->
+                <div class="auth-header-block">
+                    <div class="auth-logo-ring">
+                        <!-- Mini Heart SVG Core -->
+                        <svg class="auth-logo-core" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M 50,30 C 50,30 45,16 28,16 C 13,16 5,28 5,44 C 5,66 32,82 50,88 C 68,82 95,66 95,44 C 95,28 87,16 72,16 C 55,16 50,30 50,30 Z" 
+                                  fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="50" cy="48" r="8" fill="currentColor" />
+                        </svg>
+                    </div>
+                    <h2 class="auth-title">HEALTHSENSE</h2>
+                    <div class="auth-subtitle-typing">Initializing biometric gateway...</div>
+                </div>
+
+                <!-- Flask Backend Authentication Form -->
+                <form id="healthsense-login-form" method="POST">
+                    
+                    <!-- Floating Input Group: Email -->
+                    <div class="auth-input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" name="email" id="login-email" class="auth-input-field" placeholder=" " required autocomplete="email">
+                        <label for="login-email" class="auth-label">Email Address</label>
+                    </div>
+
+                    <!-- Floating Input Group: Password -->
+                    <div class="auth-input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" id="login-pass" class="auth-input-field" placeholder=" " required autocomplete="current-password">
+                        <label for="login-pass" class="auth-label">Security Password</label>
+                    </div>
+
+                    <!-- Submit Button Container with Security Badge -->
+                    <div class="auth-btn-container">
+                        <button type="submit" class="auth-submit-btn">
+                            <span class="btn-text-content">Establish Connection <i class="fa-solid fa-fingerprint ms-2"></i></span>
+                            <div class="auth-spinner"></div>
+                        </button>
+                        <div class="auth-security-badge" title="SSL Encrypted Connection">
+                            <i class="fa-solid fa-shield-halved"></i> Secured
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Modern Separator -->
+                <div class="d-flex align-items-center text-white-50 my-4">
+                    <hr class="flex-grow-1 border-white opacity-25 m-0">
+                    <span class="mx-3 small text-uppercase tracking-wider" style="font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; color: rgba(255,255,255,0.45);">Or secure access via</span>
+                    <hr class="flex-grow-1 border-white opacity-25 m-0">
+                </div>
+
+                <!-- Google Authentication Integration -->
+                <a href="/login/google" class="auth-social-btn">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google authentication">
+                    Authenticate with Google
+                </a>
+
+                <!-- Footer Navigation prompts -->
+                <p class="auth-footer-prompt">
+                    New diagnostic profile? <a href="/register" class="register-link">Register biometric profile</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Diagnostic Hologram Illustration (Desktop only) -->
+        <div class="auth-illustration-column">
+            <div class="cyber-hologram-wrapper">
+                <!-- Glowing Nodal Grid dots backdrop -->
+                <div class="hologram-grid-bg"></div>
+
+                <!-- Concentric spinning HUD vector circles -->
+                <div class="holo-circle holo-circle-1"></div>
+                <div class="holo-circle holo-circle-2"></div>
+                <div class="holo-circle holo-circle-3"></div>
+
+                <!-- Centered glowing core -->
+                <div class="holo-core-glow"></div>
+                
+                <!-- Central pulsing holographic diagnostic asset -->
+                <svg viewBox="0 0 100 100" style="position: absolute; width: 90px; height: 90px; filter: drop-shadow(0 0 12px var(--auth-neon-blue)); opacity: 0.95; z-index: 10;">
+                    <!-- Pulse cross and scanner nodes -->
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="var(--auth-neon-blue)" stroke-width="1.5" stroke-dasharray="141.37" stroke-dashoffset="0" style="animation: rotateCW 6s linear infinite;" />
+                    <path d="M50,15 L50,85 M15,50 L85,50" stroke="rgba(0, 242, 254, 0.15)" stroke-width="1" />
+                    <!-- Centered glowing brain icon shape -->
+                    <path d="M50,30 C43,30 38,34 38,40 C38,44 41,47 43,49 C42,51 40,54 41,57 C41,61 46,65 50,65 C54,65 59,61 59,57 C60,54 58,51 57,49 C59,47 62,44 62,40 C62,34 57,30 50,30 Z" 
+                          fill="rgba(157, 78, 221, 0.15)" stroke="var(--auth-neon-purple)" stroke-width="2.5" stroke-linejoin="round" />
+                    <circle cx="50" cy="46" r="3" fill="#ffffff" />
+                </svg>
+
+                <!-- Floating 3D Parallax active sensor nodes -->
+                <div class="holo-floating-node hn-1" title="Neural Link Active"><i class="fa-solid fa-brain"></i></div>
+                <div class="holo-floating-node hn-2" title="Biomarker Scan Active"><i class="fa-solid fa-dna"></i></div>
+                <div class="holo-floating-node hn-3" title="Therapeutics Link"><i class="fa-solid fa-pills"></i></div>
+                <div class="holo-floating-node hn-4" title="Firewall Shield"><i class="fa-solid fa-shield-halved"></i></div>
+
+                <!-- Pulsing Holographic ECG waveform base -->
+                <div class="holo-ecg-box">
+                    <svg viewBox="0 0 300 60" style="width: 100%; height: 100%;">
+                        <path class="ecg-path" d="M0,30 L80,30 L90,12 L98,48 L106,26 L114,34 L122,30 L200,30 L208,14 L216,46 L224,24 L232,36 L240,30 L300,30" 
+                              stroke="var(--auth-neon-blue)" stroke-width="2" fill="none" filter="drop-shadow(0 0 4px var(--auth-neon-blue))" 
+                              stroke-dasharray="1000" stroke-dashoffset="1000" style="animation: drawECG 4.5s infinite linear;" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Custom Premium Authentication Logic Controller -->
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

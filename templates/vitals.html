@@ -1,0 +1,221 @@
+{% extends "base_auth.html" %}
+
+{% block page_title %}Vitals Tracker{% endblock %}
+{% block page_subtitle %}Log and monitor your key health metrics over time.{% endblock %}
+
+{% block page_head_links %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block page_styles %}
+<style>
+    .vitals-form-box {
+        position: sticky;
+        top: 100px;
+    }
+    
+    .chart-container {
+        height: 280px;
+        position: relative;
+    }
+    
+    .vital-table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row g-4 mt-1">
+    <!-- Log Form -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="glass-card vitals-form-box">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-heart-pulse text-danger me-2"></i> Log New Vitals</h5>
+            <form method="POST">
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase letter-spacing-1">Blood Pressure <span class="fw-normal text-muted text-lowercase">(mmHg)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-solid fa-droplet text-danger opacity-75"></i></span>
+                        <input type="text" name="bp" class="form-control border-start-0 ps-0" placeholder="e.g. 120/80">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase letter-spacing-1">Blood Sugar <span class="fw-normal text-muted text-lowercase">(mg/dL)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-solid fa-cubes-stacked text-warning opacity-75"></i></span>
+                        <input type="number" name="sugar" class="form-control border-start-0 ps-0" placeholder="e.g. 90">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase letter-spacing-1">Heart Rate <span class="fw-normal text-muted text-lowercase">(bpm)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-solid fa-heart-circle-bolt text-danger opacity-75"></i></span>
+                        <input type="number" name="heart_rate" class="form-control border-start-0 ps-0" placeholder="e.g. 72">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted text-uppercase letter-spacing-1">Oxygen Level <span class="fw-normal text-muted text-lowercase">(%)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fa-solid fa-wind text-info opacity-75"></i></span>
+                        <input type="number" name="oxygen" class="form-control border-start-0 ps-0" placeholder="e.g. 98">
+                    </div>
+                </div>
+                <button class="btn btn-grad-primary w-100 fw-bold py-2 shadow-sm rounded-pill"><i class="fa-solid fa-save me-2"></i> Save Entry</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7">
+        <!-- Chart -->
+        <div class="glass-card mb-4 min-padding">
+            <div class="p-4 border-bottom border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-chart-line text-info me-2"></i> Trend Analysis</h5>
+            </div>
+            <div class="p-4">
+                <div class="chart-container w-100">
+                    <canvas id="vitalsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="glass-card table-responsive">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-secondary me-2"></i> Vitals History</h5>
+            <table class="table vital-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-muted border-bottom-0 pb-3">Date/Time</th>
+                        <th class="text-muted border-bottom-0 pb-3">BP (mmHg)</th>
+                        <th class="text-muted border-bottom-0 pb-3">Sugar (mg/dL)</th>
+                        <th class="text-muted border-bottom-0 pb-3">Heart Rate (bpm)</th>
+                        <th class="text-muted border-bottom-0 pb-3">SpO2 (%)</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0 border-secondary border-opacity-25">
+                    {% for v in vitals %}
+                    <tr>
+                        <td class="text-muted small fw-medium py-3"><i class="fa-regular fa-calendar me-2"></i>{{ v.time }}</td>
+                        <td class="fw-bold">{{ v.bp or '<span class="text-muted fw-normal">-</span>'|safe }}</td>
+                        <td class="fw-bold text-warning">{{ v.sugar or '<span class="text-muted fw-normal">-</span>'|safe }}</td>
+                        <td class="fw-bold text-danger">{{ v.heart_rate or '<span class="text-muted fw-normal">-</span>'|safe }}</td>
+                        <td class="fw-bold text-info">{{ v.oxygen or '<span class="text-muted fw-normal">-</span>'|safe }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted opacity-75">
+                            <i class="fa-solid fa-file-waveform fa-2x mb-3 d-block"></i>
+                            No vitals logged yet. Add your first entry.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Vitals data passed from backend -->
+<div id="vitalsJson" style="display:none;">{{ vitals|tojson }}</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    // Extract data from backend
+    const labels = [];
+    const sugarData = [];
+    const heartData = [];
+    const oxyData = [];
+
+    const vitalsData = JSON.parse(document.getElementById('vitalsJson').textContent || '[]');
+    const reversedVitals = vitalsData.slice().reverse();
+    reversedVitals.forEach(function(v) {
+        labels.push(v.time ? v.time.split(" ")[0].substring(5) : ""); // Just month-day
+        sugarData.push(Number(v.sugar) || null);
+        heartData.push(Number(v.heart_rate) || null);
+        oxyData.push(Number(v.oxygen) || null);
+    });
+
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    Chart.defaults.color = isDarkMode ? '#888' : '#666';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    const ctx = document.getElementById('vitalsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Heart Rate (bpm)',
+                    data: heartData,
+                    borderColor: '#ff416c',
+                    backgroundColor: 'rgba(255, 65, 108, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#ff416c',
+                    pointRadius: 4,
+                    spanGaps: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Oxygen (%)',
+                    data: oxyData,
+                    borderColor: '#00f2fe',
+                    backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#00f2fe',
+                    pointRadius: 4,
+                    spanGaps: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Blood Sugar (mg/dL)',
+                    data: sugarData,
+                    borderColor: '#ffc107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#ffc107',
+                    pointRadius: 4,
+                    spanGaps: true,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { boxWidth: 12, usePointStyle: true }
+                },
+                tooltip: {
+                    backgroundColor: isDarkMode ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)',
+                    titleColor: isDarkMode ? '#fff' : '#000',
+                    bodyColor: isDarkMode ? '#ddd' : '#333',
+                    borderColor: isDarkMode ? '#333' : '#eee',
+                    borderWidth: 1,
+                    padding: 10
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', drawBorder: false }
+                },
+                y: { 
+                    beginAtZero: false,
+                    grid: { color: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', drawBorder: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

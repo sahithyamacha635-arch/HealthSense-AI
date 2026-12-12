@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}HealthSense | Welcome{% endblock %}
+
+{% block body_class %}dark-mode{% endblock %}
+
+{% block head_links %}
+<!-- Custom Premium Splash Screen Stylesheet -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/splash.css') }}">
+{% endblock %}
+
+{% block extra_styles %}
+    .hero-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(15, 17, 21, 0.95) 0%, rgba(31, 28, 44, 0.95) 100%),
+                    url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 2;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 10;
+        max-width: 850px;
+        padding: 50px 30px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transform: translateY(0);
+        animation: heroReveal 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes heroReveal {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero-title {
+        font-size: 4.5rem;
+        font-weight: 850;
+        margin-bottom: 25px;
+        background: linear-gradient(135deg, #ffffff 10%, #00f2fe 50%, #9d4ede 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+
+    .hero-title i {
+        background: linear-gradient(135deg, #00f2fe 0%, #38ef7d 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-right: 12px;
+        filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.5));
+    }
+
+    .hero-subtitle {
+        font-size: 1.4rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin-bottom: 45px;
+        line-height: 1.6;
+        font-weight: 400;
+    }
+
+    .hero-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-buttons a, .hero-buttons button {
+        font-size: 1.05rem;
+        padding: 14px 35px;
+        border-radius: 30px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .btn-auth-login {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white !important;
+        border: none;
+        box-shadow: 0 8px 20px rgba(0, 242, 254, 0.3);
+    }
+
+    .btn-auth-login:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(0, 242, 254, 0.45);
+    }
+
+    .btn-auth-join {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+        color: white !important;
+    }
+
+    .btn-auth-join:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+        transform: translateY(-3px);
+        border-color: white !important;
+    }
+
+    .btn-hero-replay {
+        border-color: rgba(157, 78, 221, 0.4) !important;
+        color: var(--color-neon-purple) !important;
+        background: transparent;
+    }
+
+    .btn-hero-replay:hover {
+        background: rgba(157, 78, 221, 0.1) !important;
+        border-color: var(--color-neon-purple) !important;
+        color: #d1a3ff !important;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(157, 78, 221, 0.25);
+    }
+
+    /* Base Floating shapes */
+    .shape {
+        position: absolute;
+        filter: blur(60px);
+        z-index: 1;
+        opacity: 0.35;
+        animation: floatShape 8s infinite alternate ease-in-out;
+    }
+    .shape-1 {
+        width: 350px; height: 350px;
+        background: #00f2fe;
+        top: -50px; left: -50px;
+        border-radius: 50%;
+    }
+    .shape-2 {
+        width: 450px; height: 450px;
+        background: #9d4ede;
+        bottom: -100px; right: -50px;
+        border-radius: 50%;
+        animation-delay: -4s;
+    }
+
+    @keyframes floatShape {
+        from { transform: translate(0, 0) scale(1); }
+        to { transform: translate(40px, 40px) scale(1.1); }
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.8rem;
+        }
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        .hero-content {
+            padding: 35px 20px;
+            width: 90%;
+        }
+    }
+{% endblock %}
+
+{% block body %}
+<!-- ==========================================================================
+     CINEMATIC SPLASH SCREEN OVERLAY (Starts first and transitions cleanly)
+     ========================================================================== -->
+<div id="splash-overlay">
+    <!-- Morphing Liquid Mesh Gradients -->
+    <div class="liquid-bg">
+        <div class="blob blob-cyan"></div>
+        <div class="blob blob-purple"></div>
+        <div class="blob blob-blue"></div>
+    </div>
+
+    <!-- Defocus Glowing Canvas Particles -->
+    <canvas id="splash-particles"></canvas>
+
+    <!-- Glassmorphic Grid Noise -->
+    <div class="noise-overlay"></div>
+
+    <!-- 3D Parallax Floating Medical Icons -->
+    <div class="parallax-item pi-brain"><i class="fa-solid fa-brain"></i></div>
+    <div class="parallax-item pi-heart"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div class="parallax-item pi-shield"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="parallax-item pi-steth"><i class="fa-solid fa-stethoscope"></i></div>
+    <div class="parallax-item pi-pills"><i class="fa-solid fa-pills"></i></div>
+    <div class="parallax-item pi-dna"><i class="fa-solid fa-dna"></i></div>
+
+    <!-- Central Scanner Dashboard -->
+    <div class="splash-content">
+        <div class="glass-scanner-card">
+            <!-- Concentric AI Scanner -->
+            <div class="ai-scanner-container">
+                <div class="scanner-ring ring-outer"></div>
+                <div class="scanner-ring ring-mid"></div>
+                <div class="scanner-ring ring-inner"></div>
+                <div class="scanner-sweep"></div>
+                
+                <!-- Pulsing Fusion SVG Logo Trigger -->
+                <div id="splash-logo-trigger" class="logo-container" title="Click for Pulse">
+                    <svg class="logo-fusion-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Gradients definition -->
+                        <defs>
+                            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00f2fe" />
+                                <stop offset="100%" stop-color="#4facfe" />
+                            </linearGradient>
+                            <linearGradient id="brainGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#9d4ede" />
+                                <stop offset="100%" stop-color="#00f2fe" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Neon glowing pulse heart path -->
+                        <path d="M 50,30 C 50,30 45,16 28,16 C 13,16 5,28 5,44 C 5,66 32,82 50,88 C 68,82 95,66 95,44 C 95,28 87,16 72,16 C 55,16 50,30 50,30 Z" 
+                              fill="none" stroke="url(#heartGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                        
+                        <!-- AI Neural Node Connections in the center -->
+                        <!-- Neural lines -->
+                        <line x1="38" y1="38" x2="48" y2="48" stroke="#9d4ede" stroke-width="1.5" opacity="0.8" />
+                        <line x1="62" y1="38" x2="52" y2="48" stroke="#9d4ede" stroke-width="1.5" opacity="0.8" />
+                        <line x1="36" y1="48" x2="48" y2="48" stroke="#00f2fe" stroke-width="1.5" opacity="0.8" />
+                        <line x1="64" y1="48" x2="52" y2="48" stroke="#00f2fe" stroke-width="1.5" opacity="0.8" />
+                        <line x1="40" y1="58" x2="50" y2="48" stroke="#9d4ede" stroke-width="1.5" opacity="0.8" />
+                        <line x1="60" y1="58" x2="50" y2="48" stroke="#9d4ede" stroke-width="1.5" opacity="0.8" />
+                        
+                        <!-- Neural Nodes circles -->
+                        <circle cx="38" cy="38" r="3.5" fill="#9d4ede" />
+                        <circle cx="62" cy="38" r="3.5" fill="#9d4ede" />
+                        <circle cx="36" cy="48" r="3.5" fill="#00f2fe" />
+                        <circle cx="64" cy="48" r="3.5" fill="#00f2fe" />
+                        <circle cx="40" cy="58" r="3.5" fill="#9d4ede" />
+                        <circle cx="60" cy="58" r="3.5" fill="#9d4ede" />
+                        <circle cx="50" cy="48" r="4.5" fill="#ffffff" filter="drop-shadow(0 0 4px #00f2fe)" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- ECG Sync Wave -->
+            <div class="ecg-container">
+                <svg class="ecg-svg" viewBox="0 0 300 60">
+                    <path class="ecg-path" d="M0,30 L60,30 L80,30 L88,12 L96,48 L104,26 L112,34 L120,30 L180,30 L188,14 L196,46 L204,24 L212,36 L220,30 L300,30" />
+                </svg>
+            </div>
+
+            <!-- Titles -->
+            <h1 class="splash-brand-title">HEALTHSENSE</h1>
+            <p class="splash-subtitle">AI Powered Health Assistant</p>
+
+            <!-- Cybernetic Terminal Tagline Typing Box -->
+            <div class="splash-tagline-container">
+                <span id="splash-tagline">Initializing diagnostics core...</span>
+                <div class="terminal-cursor"></div>
+            </div>
+
+            <!-- Concentric Progress Circle around Launch Button -->
+            <div class="progress-ring-wrapper">
+                <svg class="progress-ring" width="66" height="66">
+                    <circle class="progress-ring-bg" cx="33" cy="33" r="28" />
+                    <circle class="progress-ring-bar" cx="33" cy="33" r="28" />
+                </svg>
+                <!-- Enter button (grows cyan active once progress=100) -->
+                <button id="splash-enter-btn" class="btn-splash-enter">
+                    <i class="fa-solid fa-fingerprint"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     MAIN LANDING WELCOME PAGE (Revealed after Splash exit transition)
+     ========================================================================== -->
+<div class="hero-section">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="hero-overlay"></div>
+    
+    <div class="hero-content">
+        <h1 class="hero-title"><i class="fa-solid fa-heart-pulse"></i> HealthSense</h1>
+        <p class="hero-subtitle">Your AI-Powered Intelligent Health Companion. Instantly analyze complex symptoms, monitor chronic vitals, coordinate medication schedules, and review doctor-grade dietary recommendations.</p>
+        
+        <div class="hero-buttons">
+            <a href="/login" class="btn btn-auth-login btn-grad-primary shadow-lg"><i class="fa-solid fa-user-lock me-2"></i> Member Login</a>
+            <a href="/register" class="btn btn-auth-join btn-outline-light shadow-lg rounded-pill border-2"><i class="fa-solid fa-user-plus me-2"></i> Register Profile</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Custom Premium Splash Screen Logic Controller -->
+<script src="{{ url_for('static', filename='js/splash.js') }}"></script>
+<script>
+    // Integrate the session guard inside index page context too
+    (function() {
+        const splashOverlay = document.getElementById("splash-overlay");
+        if (sessionStorage.getItem("healthsense_splash_played")) {
+            if (splashOverlay) {
+                splashOverlay.style.display = "none";
+                document.body.classList.remove("splash-active");
+            }
+        } else {
+            sessionStorage.setItem("healthsense_splash_played", "true");
+        }
+    })();
+</script>
+{% endblock %}
